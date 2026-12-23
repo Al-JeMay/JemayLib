@@ -4,8 +4,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # jemaylib
 
-A small React component library written in TypeScript. Components are styled with plain CSS
-and CSS variables, so they work in any React app, with or without MUI.
+A small React component library written in TypeScript and styled with Tailwind CSS.
+The styles are compiled into one stylesheet, so your app doesn't need Tailwind or MUI.
+Every class starts with `jm:` and the stylesheet doesn't reset your app's global styles,
+so it won't clash with the rest of your page.
 
 ## Install
 
@@ -16,6 +18,7 @@ npm install jemaylib
 ## Use
 
 Import the stylesheet once, for example in your app's entry file, then import components where you need them.
+Every component needs a `dataId`. It renders as a `data-id` attribute that tests and analytics can find.
 
 ```tsx
 import 'jemaylib/style.css'
@@ -24,8 +27,12 @@ import { Badge, Button } from 'jemaylib'
 export function Toolbar() {
   return (
     <>
-      <Button onClick={() => alert('Saved')}>Save</Button>
-      <Badge tone="success">Active</Badge>
+      <Button dataId="toolbar-save" onClick={() => alert('Saved')}>
+        Save
+      </Button>
+      <Badge dataId="toolbar-status" tone="success">
+        Active
+      </Badge>
     </>
   )
 }
