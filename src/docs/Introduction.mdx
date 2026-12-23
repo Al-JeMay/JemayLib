@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Getting Started/Introduction" />
+
+# jemaylib
+
+A small React component library written in TypeScript. Components are styled with plain CSS
+and CSS variables, so they work in any React app, with or without MUI.
+
+## Install
+
+```bash
+npm install jemaylib
+```
+
+## Use
+
+Import the stylesheet once, for example in your app's entry file, then import components where you need them.
+
+```tsx
+import 'jemaylib/style.css'
+import { Badge, Button } from 'jemaylib'
+
+export function Toolbar() {
+  return (
+    <>
+      <Button onClick={() => alert('Saved')}>Save</Button>
+      <Badge tone="success">Active</Badge>
+    </>
+  )
+}
+```
+
+## Theme
+
+Every colour, radius and font comes from a CSS variable that starts with `--jm-`.
+Override any of them on `:root`, or on a wrapper element to theme one part of a page.
+
+```css
+:root {
+  --jm-color-primary: #0d9488;
+  --jm-color-primary-hover: #0f766e;
+  --jm-radius-md: 0;
+}
+```

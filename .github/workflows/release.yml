@@ -1,0 +1,40 @@
+# Publishes jemaylib to npm.
+#
+# On every push to main, changesets/action does one of two things:
+# - If there are unreleased changesets, it opens (or updates) a "Version Packages" pull request
+#   that bumps the version and writes CHANGELOG.md.
+# - If that pull request was just merged, it runs `npm run release`, which builds the package
+#   and publishes it to npm, then pushes a git tag and creates a GitHub release.
+#
+# Publishing uses npm trusted publishing (OIDC), so no npm token is stored in this repository.
+# On npmjs.com, the package's trusted publisher must name this repository and "release.yml".
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency: release-${{ github.ref }}
+
+permissions:
+  contents: write # push the release commit, tag and GitHub release
+  pull-requests: write # open the "Version Packages" pull request
+  id-token: write # npm trusted publishing and provenance
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # never use a cache in a release build
+
+      - run: npm ci
+
+      - uses: changesets/action@v2
+        with:
+          publish-script: npm run release

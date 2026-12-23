@@ -1,0 +1,44 @@
+/*
+ * The library's one stylesheet, compiled by Tailwind CSS v4 into dist/style.css.
+ *
+ * - prefix(jm): every utility is written `jm:bg-primary` and every theme variable is
+ *   emitted as `--jm-*`, so nothing clashes with the consumer's own Tailwind or CSS.
+ * - No preflight: a library must not reset the consumer's global styles.
+ * - source(none) + @source: only the component files are scanned for class names.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) prefix(jm);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(jm) source(none);
+
+@source '../components';
+@source not '../components/**/*.{test,stories}.tsx';
+
+/*
+ * Design tokens. Written without the prefix here; Tailwind emits them as
+ * --jm-color-primary, --jm-color-info-bg and so on. Consumers re-theme the library
+ * by overriding those variables on :root or on any wrapper element.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-on-primary: #ffffff;
+
+  --color-surface: #f8fafc;
+  --color-surface-hover: #f1f5f9;
+  --color-border: #cbd5e1;
+  --color-text: #0f172a;
+
+  --color-neutral-bg: #e2e8f0;
+  --color-neutral-fg: #334155;
+  --color-info-bg: #e0f2fe;
+  --color-info-fg: #075985;
+  --color-success-bg: #dcfce7;
+  --color-success-fg: #166534;
+  --color-warning-bg: #fef3c7;
+  --color-warning-fg: #92400e;
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #991b1b;
+}

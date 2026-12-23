@@ -1,0 +1,13 @@
+{
+  // Read by rolldown-plugin-dts (see vite.config.ts) to bundle dist/jemaylib.d.ts.
+  // Tests and stories are left out of the published types.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": null,
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.tsx", "src/**/*.test.ts", "src/**/*.stories.tsx", "src/test"]
+}
