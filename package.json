@@ -51,7 +51,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints ./style.css",
+    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints ./style.css && node scripts/smoke-ssr.mjs",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
     "storybook": "storybook dev -p 6006",
