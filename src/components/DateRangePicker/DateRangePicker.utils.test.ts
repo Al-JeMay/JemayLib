@@ -1,17 +1,7 @@
 import dayjs from 'dayjs'
 import { describe, expect, it } from 'vitest'
 import type { DraftRange } from './DateRangePicker.types'
-import {
-  DEFAULT_LABELS,
-  clampRange,
-  countDays,
-  defaultPresets,
-  formatRange,
-  isInRange,
-  nextRange,
-  toDay,
-  toIso,
-} from './DateRangePicker.utils'
+import { DEFAULT_LABELS, clampRange, countDays, defaultPresets, formatRange, isInRange, nextRange, toDay, toIso } from './DateRangePicker.utils'
 
 const day = (iso: string) => dayjs(iso)
 const draft = (start: string | null, end: string | null): DraftRange => ({
@@ -94,9 +84,7 @@ describe('countDays', () => {
 
 describe('formatRange', () => {
   it('joins the two dates with an en dash', () => {
-    expect(formatRange({ start: '2026-12-01', end: '2026-12-24' }, 'DD MMMM YYYY')).toBe(
-      '01 December 2026 – 24 December 2026'
-    )
+    expect(formatRange({ start: '2026-12-01', end: '2026-12-24' }, 'DD MMMM YYYY')).toBe('01 December 2026 – 24 December 2026')
   })
 
   it('returns null when the range is not complete', () => {
