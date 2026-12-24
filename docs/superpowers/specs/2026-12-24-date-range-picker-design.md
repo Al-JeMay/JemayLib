@@ -89,7 +89,7 @@ interface DateRangePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
 
 ### Ids
 
-Root `data-id={dataId}`; parts get `${dataId}-field`, `-panel`, `-calendar`, `-day`, `-preset-<index>`, `-footer`,
+Root `data-id={dataId}`; parts get `${dataId}-label`, `${dataId}-field`, `-panel`, `-calendar`, `-day`, `-preset-<index>`, `-footer`,
 `-error`.
 
 ## Left to the builder

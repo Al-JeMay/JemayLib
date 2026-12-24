@@ -9,6 +9,9 @@ const focusRing = 'jm:focus-visible:ring-3 jm:focus-visible:ring-primary/40 jm:f
 /** The outer wrapper: the field and the error under it. */
 export const dateRangePickerVariants = /* @__PURE__ */ cva('jm:inline-flex jm:flex-col jm:gap-1 jm:font-sans')
 
+/** The optional label above the field. */
+export const dateRangeLabelVariants = /* @__PURE__ */ cva('jm:text-sm jm:font-medium jm:text-text')
+
 /** The button that shows the range and opens the panel. */
 export const dateRangeFieldVariants = /* @__PURE__ */ cva(
   [
@@ -40,13 +43,15 @@ export const dateRangeFieldVariants = /* @__PURE__ */ cva(
 export const dateRangeErrorVariants = /* @__PURE__ */ cva('jm:m-0 jm:text-xs jm:text-danger-fg')
 
 /** The content of the pop-up panel. */
-export const dateRangePanelVariants = /* @__PURE__ */ cva('jm:flex jm:font-sans jm:text-text')
+export const dateRangePanelVariants = /* @__PURE__ */ cva('jm:flex jm:flex-col jm:font-sans jm:text-text jm:sm:flex-row')
 
-/** The column of quick picks. */
-export const dateRangePresetListVariants = /* @__PURE__ */ cva('jm:flex jm:min-w-32 jm:flex-col jm:gap-1 jm:border-r jm:border-border jm:p-3')
+/** The quick picks: a wrapping row above the calendar on narrow screens, a column beside it from `sm` up. */
+export const dateRangePresetListVariants = /* @__PURE__ */ cva(
+  'jm:flex jm:flex-row jm:flex-wrap jm:gap-1 jm:border-b jm:border-border jm:p-3 jm:sm:min-w-32 jm:sm:flex-col jm:sm:flex-nowrap jm:sm:border-r jm:sm:border-b-0'
+)
 
 /** The heading above the quick picks. */
-export const dateRangePresetHeadingVariants = /* @__PURE__ */ cva('jm:m-0 jm:px-3 jm:pb-1 jm:text-xs jm:font-semibold jm:text-muted')
+export const dateRangePresetHeadingVariants = /* @__PURE__ */ cva('jm:m-0 jm:w-full jm:px-3 jm:pb-1 jm:text-xs jm:font-semibold jm:text-muted')
 
 /** One quick pick. */
 export const dateRangePresetVariants = /* @__PURE__ */ cva([

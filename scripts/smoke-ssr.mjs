@@ -1,6 +1,7 @@
 // Loads the built package the way Node and server-rendering frameworks do (no bundler) and
 // renders one component from each entry point. Catches imports that only a bundler can resolve,
 // such as a deep import without its file extension. Run after `npm run build`.
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { Button } from 'jemaylib'
@@ -17,4 +18,11 @@ for (const expected of ['data-id="smoke-button"', 'data-id="smoke-dates"', '01 D
     process.exit(1)
   }
 }
+// Next.js App Router needs the directive at the very top of the built file, not just in the source.
+const firstLine = readFileSync(new URL('../dist/date-range-picker.js', import.meta.url), 'utf8').split('\n')[0]
+if (!/^['"]use client['"];?$/.test(firstLine.trim())) {
+  console.error(`SSR smoke test failed: dist/date-range-picker.js does not start with 'use client' (found: ${firstLine})`)
+  process.exit(1)
+}
+
 console.log('SSR smoke test passed')

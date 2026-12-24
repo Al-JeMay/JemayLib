@@ -25,6 +25,10 @@ export const WithValue = meta.story({
   args: { defaultValue: { start: '2026-12-01', end: '2026-12-24' } },
 })
 
+export const WithLabel = meta.story({
+  args: { label: 'Report period' },
+})
+
 export const CustomFormat = meta.story({
   args: { defaultValue: { start: '2026-12-01', end: '2026-12-24' }, format: 'DD/MM/YYYY' },
 })

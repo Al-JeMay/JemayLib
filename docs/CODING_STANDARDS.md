@@ -100,6 +100,11 @@ reinventing it.
 - Wrap MUI's providers (`LocalizationProvider`, `ThemeProvider`) inside the component, so apps need no setup.
 - Write deep imports with their file extension (`dayjs/locale/en-gb.js`). Node and server renderers cannot
   resolve them otherwise; `npm run check:package` renders every entry point through Node to catch this.
+- An entry point that uses hooks starts with `'use client'`, added as a build `banner` in vite.config.ts
+  (a directive in the source is dropped by the bundler), so Next.js App Router can import it.
+- Add every required peer of an MUI package to `dependencies` (for example `@mui/system`), or pnpm and Yarn
+  PnP users hit missing-module errors. `npm run check:package` checks this too.
+- Point older TypeScript setups at the entry's types with `typesVersions` in package.json.
 
 ### Accessibility (must)
 

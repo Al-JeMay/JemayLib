@@ -16,6 +16,7 @@ import {
   dateRangeErrorVariants,
   dateRangeFieldVariants,
   dateRangeFooterVariants,
+  dateRangeLabelVariants,
   dateRangePanelVariants,
   dateRangePickerVariants,
   dateRangePresetHeadingVariants,
@@ -26,8 +27,9 @@ import { DEFAULT_LABELS, clampRange, countDays, defaultPresets, formatRange, nex
 
 const EMPTY: DateRangeValue = { start: null, end: null }
 
-// MUI parts use jemaylib's font. Colours come from the --jm-* variables in `sx` below, so an app
-// that re-themes jemaylib re-themes the calendar too.
+// MUI parts use jemaylib's font and MUI's default light palette, even inside an app's own (say, dark)
+// MUI theme. Colours come from the --jm-* variables in `sx` below, so re-theming jemaylib re-themes the
+// calendar too.
 const calendarTheme = createTheme({ typography: { fontFamily: 'var(--jm-font-sans)' } })
 
 // No margin between days, so the shading between the two ends is one band.
@@ -39,6 +41,13 @@ const daySx = {
     backgroundColor: 'var(--jm-color-primary)',
     color: 'var(--jm-color-on-primary)',
   },
+  // A ring for keyboard focus, drawn above the neighbouring days.
+  '&.Mui-focusVisible': {
+    outline: '2px solid var(--jm-color-primary)',
+    outlineOffset: '1px',
+    position: 'relative',
+    zIndex: 1,
+  },
 }
 
 interface RangeContextValue {
@@ -46,7 +55,6 @@ interface RangeContextValue {
   draft: DraftRange
   hover: Dayjs | null
   setHover: (day: Dayjs | null) => void
-  pick: (day: Dayjs) => void
 }
 
 // Hands the range to each day cell without MUI's slotProps, which would need an `any` cast.
@@ -58,7 +66,7 @@ function RangeDay(props: PickerDayProps) {
   if (!range) return <PickerDay {...props} />
 
   const { day } = props
-  const { dataId, draft, hover, setHover, pick } = range
+  const { dataId, draft, hover, setHover } = range
   const other = draft.end ?? hover
   const [low, high] = draft.start && other ? (draft.start.isAfter(other, 'day') ? [other, draft.start] : [draft.start, other]) : [null, null]
   const inBand = !!low && !!high && !day.isBefore(low, 'day') && !day.isAfter(high, 'day')
@@ -73,7 +81,6 @@ function RangeDay(props: PickerDayProps) {
       data-id={`${dataId}-day`}
       selected={isEnd}
       aria-selected={isEnd || (inBand && !!draft.end)}
-      onDaySelect={pick}
       onPointerEnter={() => setHover(day)}
       onPointerLeave={() => setHover(null)}
       sx={inBand ? { ...daySx, borderRadius: radius, backgroundColor: 'var(--jm-color-range-bg)' } : daySx}
@@ -102,6 +109,7 @@ export function DateRangePicker({
   placeholder = 'Select a date period',
   presets,
   labels: labelOverrides,
+  label,
   error,
   disabled,
   className,
@@ -117,6 +125,9 @@ export function DateRangePicker({
   const [draft, setDraft] = useState<DraftRange>({ start: null, end: null })
   const [hover, setHover] = useState<Dayjs | null>(null)
 
+  const fieldId = useId()
+  const labelId = useId()
+  const valueId = useId()
   const errorId = useId()
   const presetList = presets ?? defaultPresets(labels)
   const text = formatRange(current, format)
@@ -141,21 +152,28 @@ export function DateRangePicker({
     if (next.complete) commit({ start: toIso(next.draft.start), end: toIso(next.draft.end) })
   }
 
-  const range: RangeContextValue = { dataId, draft, hover, setHover, pick }
+  const range: RangeContextValue = { dataId, draft, hover, setHover }
 
   return (
     <div data-id={dataId} className={cx(dateRangePickerVariants(), className)} {...rest}>
+      {label && (
+        <label id={labelId} htmlFor={fieldId} data-id={`${dataId}-label`} className={dateRangeLabelVariants()}>
+          {label}
+        </label>
+      )}
       <button
+        id={fieldId}
         type="button"
         data-id={`${dataId}-field`}
         className={dateRangeFieldVariants({ invalid: !!error, empty: !text })}
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={!!anchor}
+        aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
         aria-describedby={error ? errorId : undefined}
         onClick={openPanel}
       >
-        <span>{text ?? placeholder}</span>
+        <span id={valueId}>{text ?? placeholder}</span>
         <CalendarIcon />
       </button>
 
@@ -165,34 +183,34 @@ export function DateRangePicker({
         </p>
       )}
 
-      <Popover
-        open={!!anchor}
-        anchorEl={anchor}
-        onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        slotProps={{ paper: { role: 'dialog', 'aria-label': labels.dialog } }}
-      >
-        <div data-id={`${dataId}-panel`} className={dateRangePanelVariants()}>
-          {presetList.length > 0 && (
-            <div className={dateRangePresetListVariants()}>
-              <p className={dateRangePresetHeadingVariants()}>{labels.presetsHeading}</p>
-              {presetList.map((preset, index) => (
-                <button
-                  key={`${index}-${preset.label}`}
-                  type="button"
-                  data-id={`${dataId}-preset-${index}`}
-                  className={dateRangePresetVariants()}
-                  onClick={() => commit(clampRange(preset.getValue(), minDate, maxDate))}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          )}
+      <ThemeProvider theme={calendarTheme}>
+        <Popover
+          open={!!anchor}
+          anchorEl={anchor}
+          onClose={() => setAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+          slotProps={{ paper: { role: 'dialog', 'aria-label': labels.dialog } }}
+        >
+          <div data-id={`${dataId}-panel`} className={dateRangePanelVariants()}>
+            {presetList.length > 0 && (
+              <div className={dateRangePresetListVariants()}>
+                <p className={dateRangePresetHeadingVariants()}>{labels.presetsHeading}</p>
+                {presetList.map((preset, index) => (
+                  <button
+                    key={`${index}-${preset.label}`}
+                    type="button"
+                    data-id={`${dataId}-preset-${index}`}
+                    className={dateRangePresetVariants()}
+                    onClick={() => commit(clampRange(preset.getValue(), minDate, maxDate))}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-          <div>
-            <ThemeProvider theme={calendarTheme}>
+            <div>
               <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                 <RangeContext.Provider value={range}>
                   <DateCalendar
@@ -203,16 +221,20 @@ export function DateRangePicker({
                     maxDate={toDay(maxDate) ?? undefined}
                     showDaysOutsideCurrentMonth
                     slots={{ day: RangeDay }}
+                    // Clicks, Enter and Space all arrive here; MUI handles the keys itself.
+                    onChange={(day) => {
+                      if (day) pick(day)
+                    }}
                   />
                 </RangeContext.Provider>
               </LocalizationProvider>
-            </ThemeProvider>
-            <p data-id={`${dataId}-footer`} className={dateRangeFooterVariants()}>
-              {`${labels.selected}: ${countDays(draft)}`}
-            </p>
+              <p data-id={`${dataId}-footer`} className={dateRangeFooterVariants()}>
+                {`${labels.selected}: ${countDays(draft)}`}
+              </p>
+            </div>
           </div>
-        </div>
-      </Popover>
+        </Popover>
+      </ThemeProvider>
     </div>
   )
 }

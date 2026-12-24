@@ -51,7 +51,9 @@ export interface DateRangePickerProps extends Omit<HTMLAttributes<HTMLDivElement
   presets?: DateRangePreset[]
   /** Replaces any of the built-in texts. */
   labels?: Partial<DateRangePickerLabels>
-  /** Error message shown under the field. Also marks the field as invalid. */
+  /** Visible label above the field. Screen readers hear it together with the chosen range. */
+  label?: string
+  /** Error message shown under the field, which also turns the field's border red. */
   error?: string
   /** Stops the field from opening. */
   disabled?: boolean

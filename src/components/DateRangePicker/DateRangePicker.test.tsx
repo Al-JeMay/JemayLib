@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ThemeProvider, createTheme } from '@mui/material/styles'
 import { DateRangePicker } from './DateRangePicker'
 
 const PLACEHOLDER = 'Select a date period'
@@ -212,5 +213,40 @@ describe('DateRangePicker', () => {
     expect(field).toBeDisabled()
     await user.click(field)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('picks a range with the keyboard', async () => {
+    const onChange = vi.fn()
+    render(<DateRangePicker dataId="picker" onChange={onChange} />)
+    const { user, dialog } = await openPicker()
+    dayCell(dialog, 10).focus()
+    await user.keyboard('{Enter}')
+    expect(within(dialog).getByText('Selected: 1')).toBeInTheDocument()
+    await user.keyboard('{ArrowRight}{ArrowRight}{Enter}')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ start: '2026-12-10', end: '2026-12-12' })
+  })
+
+  it('names the field with its label and the chosen range', async () => {
+    render(<DateRangePicker dataId="picker" label="Report period" value={{ start: '2026-12-01', end: '2026-12-24' }} />)
+    const field = screen.getByRole('button', { name: 'Report period 01 December 2026 – 24 December 2026' })
+    await userEvent.setup().click(screen.getByText('Report period'))
+    expect(field).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it("keeps the panel light inside an app's dark MUI theme", async () => {
+    render(
+      <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+        <DateRangePicker dataId="picker" />
+      </ThemeProvider>
+    )
+    const { dialog } = await openPicker()
+    expect(getComputedStyle(dialog).backgroundColor).toBe('rgb(255, 255, 255)')
+  })
+
+  it('stacks the presets above the calendar on narrow screens', async () => {
+    render(<DateRangePicker dataId="picker" />)
+    const { dialog } = await openPicker()
+    const panel = within(dialog).getByText('Selected: 0').closest('[data-id="picker-panel"]')
+    expect(panel).toHaveClass('jm:flex-col', 'jm:sm:flex-row')
   })
 })

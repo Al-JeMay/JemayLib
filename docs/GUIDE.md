@@ -261,6 +261,7 @@ export function ReportFilter() {
   return (
     <DateRangePicker
       dataId="report-filter-dates"
+      label="Report period"
       value={range}
       onChange={setRange} // gets { start: '2026-12-01', end: '2026-12-24' }, or nulls after Reset
       minDate="2020-01-01"
@@ -273,7 +274,9 @@ export function ReportFilter() {
 Dates go in and out as `'YYYY-MM-DD'` strings, so the app needs no date library. The first click on the calendar
 picks the start and the second picks the end. Quick picks (Today, 1 Week, 1 Month, 1 Year, Reset) sit beside it;
 pass `presets` to replace them and `labels` to translate the built-in text. The app needs no MUI
-`ThemeProvider` or `LocalizationProvider`: the picker sets up its own, and weeks start on Monday.
+`ThemeProvider` or `LocalizationProvider`: the picker sets up its own, and weeks start on Monday. It works in
+Next.js App Router pages too (it is marked `'use client'`). Its pop-up panel is attached to the end of the page,
+so set `--jm-*` overrides for it on `:root`.
 
 ### Change the look
 

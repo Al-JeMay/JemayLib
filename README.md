@@ -57,8 +57,8 @@ export function ReportFilter() {
 }
 ```
 
-Props: `value` / `defaultValue` and `onChange` (`{ start, end }` as `'YYYY-MM-DD'`) · `minDate` · `maxDate` ·
-`format` · `placeholder` · `presets` · `labels` · `error` · `disabled`.
+Props: `value` / `defaultValue` and `onChange` (`{ start, end }` as `'YYYY-MM-DD'`) · `label` · `minDate` ·
+`maxDate` · `format` · `placeholder` · `presets` · `labels` · `error` · `disabled`.
 
 ## Theme
 

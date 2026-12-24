@@ -23,6 +23,11 @@ export default defineConfig({
       // React comes from the consumer's app. MUI, emotion and dayjs are dependencies of
       // jemaylib, so npm installs them for the app; they stay out of this bundle too.
       external: ['react', 'react-dom', 'react/jsx-runtime', /^@mui\//, /^@emotion\//, /^dayjs($|\/)/],
+      output: {
+        // The picker uses hooks and context, so Next.js App Router must treat it as a client module.
+        // A directive in the source would be dropped by the bundler, so it is added to the output.
+        banner: (chunk) => (chunk.name === 'date-range-picker' ? "'use client';" : ''),
+      },
     },
     sourcemap: true,
   },
