@@ -65,6 +65,16 @@ describe('DateRangePicker', () => {
     }
   })
 
+  // jemaylib has no CSS reset, so its own buttons and paragraphs must undo the browser's defaults.
+  it("undoes the browser's default button and paragraph styles", async () => {
+    render(<DateRangePicker dataId="picker" error="Pick a date period" />)
+    expect(screen.getByText('Pick a date period')).toHaveClass('jm:m-0')
+    const { dialog } = await openPicker()
+    expect(within(dialog).getByRole('button', { name: 'Today' })).toHaveClass('jm:border-0', 'jm:bg-transparent', 'jm:font-sans')
+    expect(within(dialog).getByText('Select')).toHaveClass('jm:m-0')
+    expect(within(dialog).getByText('Selected: 0')).toHaveClass('jm:m-0')
+  })
+
   it('starts weeks on Monday', async () => {
     render(<DateRangePicker dataId="picker" />)
     const { dialog } = await openPicker()

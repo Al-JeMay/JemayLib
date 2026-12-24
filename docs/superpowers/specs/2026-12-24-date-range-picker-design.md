@@ -26,11 +26,11 @@ only; no code is copied from it.
 
 ## Approaches considered
 
-| Approach                                       | Trade-off                                                        | Decision           |
-| ---------------------------------------------- | ---------------------------------------------------------------- | ------------------ |
-| MUI X Pro `DateRangePicker` + licence key      | Range built in, but needs a paid licence per developer           | Rejected           |
+| Approach                                       | Trade-off                                                             | Decision           |
+| ---------------------------------------------- | --------------------------------------------------------------------- | ------------------ |
+| MUI X Pro `DateRangePicker` + licence key      | Range built in, but needs a paid licence per developer                | Rejected           |
 | Headless library (React Aria) + Tailwind       | Range built in, but a different library from the MUI the author wants | Rejected by author |
-| MUI free `DateCalendar` with a custom day slot | We write the two-click range logic and the highlight             | **Chosen**         |
+| MUI free `DateCalendar` with a custom day slot | We write the two-click range logic and the highlight                  | **Chosen**         |
 
 ## Design
 
@@ -45,22 +45,28 @@ only; no code is copied from it.
 ### API
 
 ```ts
-interface DateRangeValue { start: string | null; end: string | null } // 'YYYY-MM-DD'
+interface DateRangeValue {
+  start: string | null
+  end: string | null
+} // 'YYYY-MM-DD'
 
-interface DateRangePreset { label: string; getValue: () => DateRangeValue }
+interface DateRangePreset {
+  label: string
+  getValue: () => DateRangeValue
+}
 
 interface DateRangePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
-  dataId: string                     // required, rendered as data-id on the root
-  value?: DateRangeValue             // controlled
-  defaultValue?: DateRangeValue      // uncontrolled
+  dataId: string // required, rendered as data-id on the root
+  value?: DateRangeValue // controlled
+  defaultValue?: DateRangeValue // uncontrolled
   onChange?: (value: DateRangeValue) => void // a full range, or { start: null, end: null } on Reset
   minDate?: string
   maxDate?: string
-  format?: string                    // dayjs format for the field, default 'DD MMMM YYYY'
-  placeholder?: string               // default 'Select a date period'
-  presets?: DateRangePreset[]        // default: Today, 1 week, 1 month, 1 year, Reset; [] hides the list
+  format?: string // dayjs format for the field, default 'DD MMMM YYYY'
+  placeholder?: string // default 'Select a date period'
+  presets?: DateRangePreset[] // default: Today, 1 week, 1 month, 1 year, Reset; [] hides the list
   labels?: Partial<DateRangePickerLabels> // text of the built-in presets, heading and footer
-  error?: string                     // message under the field; also marks the field invalid
+  error?: string // message under the field; also marks the field invalid
   disabled?: boolean
 }
 ```

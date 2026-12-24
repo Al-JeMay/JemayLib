@@ -14,6 +14,8 @@ The rules every component in jemaylib follows. Pull requests that break a **must
 | Build              | Vite library mode, rolldown-plugin-dts        | [/websites/vite_dev](https://context7.com/websites/vite_dev)                                                                                                     |
 | Tests              | Vitest, Testing Library, jest-dom, user-event | [/vitest-dev/vitest](https://context7.com/vitest-dev/vitest), [/testing-library/testing-library-docs](https://context7.com/testing-library/testing-library-docs) |
 | Versions, releases | Changesets, npm trusted publishing            | [/changesets/changesets](https://context7.com/changesets/changesets), [/websites/npmjs](https://context7.com/websites/npmjs)                                     |
+| Date picking       | MUI X Date Pickers (free, MIT), Material UI   | [/mui/mui-x](https://context7.com/mui/mui-x), [/mui/material-ui](https://context7.com/mui/material-ui)                                                           |
+| Dates              | Day.js                                        | [/iamkun/dayjs](https://context7.com/iamkun/dayjs)                                                                                                               |
 
 Look the API up in these docs before using it; do not rely on memory or old blog posts. Claude Code reads
 this table too (see [CLAUDE.md](../CLAUDE.md)) and queries Context7 with these IDs.
@@ -34,7 +36,10 @@ src/components/Button/
   index.ts             re-exports the component and its public types
 ```
 
-Then export the folder from [src/index.ts](../src/index.ts). Anything not exported there is private.
+A component with logic worth testing on its own may add `X.utils.ts` and `X.utils.test.ts` (see DateRangePicker).
+
+Then export the folder from [src/index.ts](../src/index.ts). Anything not exported there is private. A component
+built on MUI is the exception: it gets its own entry point (see "Components built on MUI" below).
 
 ### `dataId` (must)
 
@@ -76,6 +81,25 @@ Every component's tests include a "renders dataId as the data-id attribute" test
   consumer's page outside its own components.
 - Always merge the consumer's `className` last: `cx(buttonVariants({ variant }), className)`.
 - Prettier sorts the classes (prettier-plugin-tailwindcss, including inside `cva()` and `cx()`). Do not sort by hand.
+
+### Components built on MUI (must)
+
+Simple components are Tailwind only. A complex widget, such as a date picker, may build on MUI instead of
+reinventing it.
+
+- Use only MUI's free, MIT-licensed packages (`@mui/material`, `@mui/x-date-pickers`). Never MUI X Pro or Premium,
+  or any package that needs a licence key.
+- MUI, emotion and dayjs are `dependencies`, not peer dependencies, so `npm install jemaylib` installs them and
+  apps never have to. Keep them in the `external` lists of [vite.config.ts](../vite.config.ts) and
+  [rolldown.dts.config.ts](../rolldown.dts.config.ts), so they are not copied into jemaylib's files.
+- The component gets its own entry point: `src/<name>.ts`, a second `build.lib.entry`, a second dts `input` and
+  an `exports["./<name>"]` entry in package.json. Never export it from `src/index.ts`, so an app that only uses
+  `Button` never loads MUI.
+- Style jemaylib's own elements with Tailwind in `*.variants.ts`. Style MUI's elements with `sx` and the `--jm-*`
+  variables, because Tailwind utilities lose to MUI's styles unless the app turns on MUI's CSS layers.
+- Wrap MUI's providers (`LocalizationProvider`, `ThemeProvider`) inside the component, so apps need no setup.
+- Write deep imports with their file extension (`dayjs/locale/en-gb.js`). Node and server renderers cannot
+  resolve them otherwise; `npm run check:package` renders every entry point through Node to catch this.
 
 ### Accessibility (must)
 
