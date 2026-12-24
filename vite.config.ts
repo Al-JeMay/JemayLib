@@ -3,22 +3,26 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Builds the package in library mode: one ES module (dist/jemaylib.js) and one
-// stylesheet (dist/style.css). The bundled type file (dist/index.d.ts) is built
-// afterwards by rolldown.dts.config.ts.
+// Builds the package in library mode: two ES modules (dist/jemaylib.js and
+// dist/date-range-picker.js) and one stylesheet (dist/style.css). The bundled type
+// files are built afterwards by rolldown.dts.config.ts.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   publicDir: false,
   build: {
     lib: {
-      entry: 'src/index.ts',
+      entry: {
+        jemaylib: 'src/index.ts',
+        'date-range-picker': 'src/date-range-picker.ts',
+      },
       formats: ['es'],
-      fileName: 'jemaylib',
+      fileName: (_format, entryName) => `${entryName}.js`,
       cssFileName: 'style',
     },
     rolldownOptions: {
-      // React comes from the consumer's app, never from this bundle.
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
+      // React comes from the consumer's app. MUI, emotion and dayjs are dependencies of
+      // jemaylib, so npm installs them for the app; they stay out of this bundle too.
+      external: ['react', 'react-dom', 'react/jsx-runtime', /^@mui\//, /^@emotion\//, /^dayjs($|\/)/],
     },
     sourcemap: true,
   },

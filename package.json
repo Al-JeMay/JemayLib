@@ -33,6 +33,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/jemaylib.js"
     },
+    "./date-range-picker": {
+      "types": "./dist/date-range-picker.d.ts",
+      "default": "./dist/date-range-picker.js"
+    },
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
