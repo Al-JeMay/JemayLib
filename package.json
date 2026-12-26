@@ -1,6 +1,6 @@
 {
   "name": "jemaylib",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A React component library written in TypeScript and styled with Tailwind CSS.",
   "keywords": [
     "react",
