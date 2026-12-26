@@ -20,6 +20,12 @@
         "react/only-export-components": "off"
       },
       "files": [".storybook/**"]
+    },
+    {
+      "rules": {
+        "no-console": "off"
+      },
+      "files": ["scripts/**"]
     }
   ]
 }

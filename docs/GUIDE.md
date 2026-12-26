@@ -115,6 +115,9 @@ This example adds a `Card` component.
    export * from './components/Card/index'
    ```
 
+   A component built on MUI gets its own entry point instead, such as `jemaylib/date-range-picker`. The
+   coding standards list the files to touch ("Components built on MUI").
+
 7. **Add stories and tests**, then look at the component in Storybook (`npm run storybook`). Open the
    **Accessibility** panel and fix anything it reports.
 
@@ -218,8 +221,10 @@ No npm password or token is stored anywhere. GitHub proves to npm which reposito
 npm install jemaylib
 ```
 
-They install the whole package; it is small (a few kB). They then import only the components they use, and
-their bundler (Vite, webpack, Next.js) leaves the others out of their app.
+They install the whole package. npm also installs MUI, emotion and dayjs, which the DateRangePicker is built on,
+so nobody installs or sets up MUI by hand. They then import only the components they use, and their bundler
+(Vite, webpack, Next.js) leaves the others out of their app. An app that imports only from `jemaylib` never loads
+MUI; the picker comes from its own entry point, `jemaylib/date-range-picker`.
 
 ### Use a Button
 
@@ -243,6 +248,35 @@ The app does not need Tailwind. The stylesheet is already compiled, every class 
 not reset any global styles, so it sits alongside the app's own CSS, Tailwind or MUI without clashing.
 
 TypeScript users get the prop types automatically; their editor shows each prop and its description.
+
+### Use the DateRangePicker
+
+```tsx
+import { useState } from 'react'
+import { DateRangePicker, type DateRangeValue } from 'jemaylib/date-range-picker'
+
+export function ReportFilter() {
+  const [range, setRange] = useState<DateRangeValue>({ start: null, end: null })
+
+  return (
+    <DateRangePicker
+      dataId="report-filter-dates"
+      label="Report period"
+      value={range}
+      onChange={setRange} // gets { start: '2026-12-01', end: '2026-12-24' }, or nulls after Reset
+      minDate="2020-01-01"
+      maxDate="2026-12-31"
+    />
+  )
+}
+```
+
+Dates go in and out as `'YYYY-MM-DD'` strings, so the app needs no date library. The first click on the calendar
+picks the start and the second picks the end. Quick picks (Today, 1 Week, 1 Month, 1 Year, Reset) sit beside it;
+pass `presets` to replace them and `labels` to translate the built-in text. The app needs no MUI
+`ThemeProvider` or `LocalizationProvider`: the picker sets up its own, and weeks start on Monday. It works in
+Next.js App Router pages too (it is marked `'use client'`). Its pop-up panel is attached to the end of the page,
+so set `--jm-*` overrides for it on `:root`.
 
 ### Change the look
 

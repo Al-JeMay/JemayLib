@@ -28,10 +28,21 @@
   ],
   "module": "./dist/jemaylib.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "date-range-picker": [
+        "./dist/date-range-picker.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/jemaylib.js"
+    },
+    "./date-range-picker": {
+      "types": "./dist/date-range-picker.d.ts",
+      "default": "./dist/date-range-picker.js"
     },
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
@@ -47,7 +58,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints ./style.css",
+    "check:package": "publint && attw --pack . --ignore-rules cjs-resolves-to-esm --exclude-entrypoints ./style.css && node scripts/smoke-ssr.mjs && node scripts/check-peers.mjs",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
     "storybook": "storybook dev -p 6006",
@@ -88,6 +99,12 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "class-variance-authority": "^0.7.1"
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "@mui/system": "^9.6.0",
+    "@mui/x-date-pickers": "^9.20.0",
+    "class-variance-authority": "^0.7.1",
+    "dayjs": "^1.11.23"
   }
 }

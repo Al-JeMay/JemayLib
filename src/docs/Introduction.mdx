@@ -38,10 +38,30 @@ export function Toolbar() {
 }
 ```
 
+## Date range picker
+
+`DateRangePicker` is built on MUI's free date pickers and has its own entry point. npm installs MUI with
+jemaylib, so you never install or set it up yourself, and apps that don't import the picker never load it.
+
+```tsx
+import { DateRangePicker } from 'jemaylib/date-range-picker'
+
+export function ReportFilter() {
+  return (
+    <DateRangePicker
+      dataId="report-dates"
+      label="Report period"
+      onChange={(range) => console.log(range)} // { start: '2026-12-01', end: '2026-12-24' }
+    />
+  )
+}
+```
+
 ## Theme
 
 Every colour, radius and font comes from a CSS variable that starts with `--jm-`.
 Override any of them on `:root`, or on a wrapper element to theme one part of a page.
+The date range picker's pop-up panel is attached to the end of the page, so theme it on `:root`.
 
 ```css
 :root {

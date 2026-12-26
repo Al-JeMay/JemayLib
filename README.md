@@ -44,6 +44,22 @@ Every component needs a `dataId`, which it renders as the `data-id` attribute.
 | `Button`  | `variant` primary, secondary, ghost · `size` sm, md, lg · `fullWidth` · `startIcon` · `endIcon` |
 | `Badge`   | `tone` neutral, info, success, warning, danger                                                  |
 
+`DateRangePicker` comes from its own entry point, built on MUI's free date pickers. npm installs MUI for you, and
+apps that don't import the picker never load it:
+
+```tsx
+import { useState } from 'react'
+import { DateRangePicker, type DateRangeValue } from 'jemaylib/date-range-picker'
+
+export function ReportFilter() {
+  const [range, setRange] = useState<DateRangeValue>({ start: null, end: null })
+  return <DateRangePicker dataId="report-dates" value={range} onChange={setRange} minDate="2020-01-01" />
+}
+```
+
+Props: `value` / `defaultValue` and `onChange` (`{ start, end }` as `'YYYY-MM-DD'`) · `label` · `minDate` ·
+`maxDate` · `format` · `placeholder` · `presets` · `labels` · `error` · `disabled`.
+
 ## Theme
 
 Override any `--jm-*` variable, on `:root` or on a wrapper element:
