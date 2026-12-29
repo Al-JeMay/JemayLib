@@ -43,6 +43,36 @@ Every component needs a `dataId`, which it renders as the `data-id` attribute.
 | --------- | ----------------------------------------------------------------------------------------------- |
 | `Button`  | `variant` primary, secondary, ghost · `size` sm, md, lg · `fullWidth` · `startIcon` · `endIcon` |
 | `Badge`   | `tone` neutral, info, success, warning, danger                                                  |
+| `Navbar`  | `items` · `expanded` / `defaultExpanded` · `overlay` · `searchable` · `renderLink` · `labels`   |
+
+`Navbar` is a side navigation bar. Collapsed, it shows one icon per top-level entry; expanded, it shows the labels,
+and groups open to show the links inside them, to any depth. With `overlay`, the expanded Navbar opens over the page
+and closes on an outside click, Escape or a link click; without it, it pushes the content aside. Give it a parent
+with a height:
+
+```tsx
+import { Link } from 'react-router'
+import { Navbar, type NavbarItem } from 'jemaylib'
+
+const menu: NavbarItem[] = [
+  { id: 'home', label: 'Home', href: '/', icon: <HomeIcon /> },
+  {
+    id: 'reports',
+    label: 'Reports',
+    icon: <ChartIcon />,
+    items: [{ id: 'monthly', label: 'Monthly report', href: '/reports/monthly', active: true }],
+  },
+]
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <Navbar dataId="main-nav" items={menu} searchable renderLink={({ href, ...props }) => <Link to={href} {...props} />} />
+      <main>{children}</main>
+    </div>
+  )
+}
+```
 
 `DateRangePicker` comes from its own entry point, built on MUI's free date pickers. npm installs MUI for you, and
 apps that don't import the picker never load it:

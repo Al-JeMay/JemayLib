@@ -3,3 +3,4 @@ import './styles/index.css'
 
 export * from './components/Button/index'
 export * from './components/Badge/index'
+export * from './components/Navbar/index'

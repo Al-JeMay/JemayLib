@@ -32,6 +32,8 @@
   --color-text: #0f172a;
   --color-muted: #64748b;
   --color-range-bg: #e0e7ff;
+  --color-selected-bg: #e0e7ff;
+  --color-field-bg: #ffffff;
 
   --color-neutral-bg: #e2e8f0;
   --color-neutral-fg: #334155;
