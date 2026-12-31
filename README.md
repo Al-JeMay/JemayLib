@@ -39,11 +39,12 @@ Every component needs a `dataId`, which it renders as the `data-id` attribute.
 
 ## Components
 
-| Component | Props                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| `Button`  | `variant` primary, secondary, ghost · `size` sm, md, lg · `fullWidth` · `startIcon` · `endIcon` |
-| `Badge`   | `tone` neutral, info, success, warning, danger                                                  |
-| `Navbar`  | `items` · `expanded` / `defaultExpanded` · `overlay` · `searchable` · `renderLink` · `labels`   |
+| Component | Props                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Button`  | `variant` primary, secondary, ghost · `size` sm, md, lg · `fullWidth` · `startIcon` · `endIcon`                   |
+| `Badge`   | `tone` neutral, info, success, warning, danger                                                                    |
+| `Navbar`  | `items` · `expanded` / `defaultExpanded` · `overlay` · `searchable` · `renderLink` · `labels`                     |
+| `Homebar` | `home` · `products` · `user` · `onLogout` · `panels` · `openPanel` / `defaultOpenPanel` · `renderLink` · `labels` |
 
 `Navbar` is a side navigation bar. Collapsed, it shows one icon per top-level entry; expanded, it shows the labels,
 and groups open to show the links inside them, to any depth. With `overlay`, the expanded Navbar opens over the page
@@ -73,6 +74,42 @@ export function Layout({ children }: { children: React.ReactNode }) {
   )
 }
 ```
+
+`Homebar` is a narrow bar on the far left that switches between products. At the bottom it holds the user's avatar,
+which opens a panel with their name and a Log out button, and any extra buttons, such as Help, that open a panel of
+their own. A panel opens over the page and closes on Escape, an outside click or a product link click. Put it
+before the Navbar, in a parent with a height:
+
+```tsx
+import { Homebar, Navbar } from 'jemaylib'
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <Homebar
+        dataId="homebar"
+        home={{ label: 'Home', href: '/', icon: <HomeIcon /> }}
+        products={[
+          { id: 'documents', label: 'Documents', href: '/documents', icon: <FileIcon />, current: true },
+          { id: 'audits', label: 'Audits', href: 'https://audits.example.com', icon: <ClipboardIcon /> },
+        ]}
+        user={{ name: 'Jamie Rivera', detail: 'Last login 31 Dec 2026' }}
+        onLogout={logOut}
+        panels={[{ id: 'help', label: 'Help', icon: <HelpIcon />, content: <HelpLinks /> }]}
+      />
+      <Navbar dataId="main-nav" items={menu} />
+      <main>{children}</main>
+    </div>
+  )
+}
+```
+
+Draw icons with `currentColor`, so they follow the Homebar's colours. Re-theme it with `--jm-color-rail`,
+`--jm-color-rail-panel` and `--jm-color-on-rail`.
+
+While a panel is open the Homebar sits at `z-index: 50`, so a later page element with a higher `z-index` covers it.
+The panel is a non-modal `<dialog open>`: close it through `openPanel`, not with `dialog.close()` or a
+`<form method="dialog">` in the content, or the Homebar will still think it is open.
 
 `DateRangePicker` comes from its own entry point, built on MUI's free date pickers. npm installs MUI for you, and
 apps that don't import the picker never load it:

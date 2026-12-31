@@ -35,6 +35,11 @@
   --color-selected-bg: #e0e7ff;
   --color-field-bg: #ffffff;
 
+  /* The Homebar: the bar, its open panel and the active tab, and the text and icons on them. */
+  --color-rail: #3730a3;
+  --color-rail-panel: #312e81;
+  --color-on-rail: #ffffff;
+
   --color-neutral-bg: #e2e8f0;
   --color-neutral-fg: #334155;
   --color-info-bg: #e0f2fe;
