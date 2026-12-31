@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Homebar } from './Homebar'
 import type { HomebarPanel, HomebarProduct, HomebarProps } from './Homebar.types'
@@ -14,14 +15,16 @@ const products: HomebarProduct[] = [
 const user = { name: 'Jamie Rivera', detail: 'Last login 31 Dec 2026' }
 const panels: HomebarPanel[] = [{ id: 'help', label: 'Help', icon: <svg aria-hidden="true" />, content: <p>Help text</p> }]
 
-function renderBar(props: Partial<HomebarProps> = {}) {
-  return render(
+function barTree(props: Partial<HomebarProps> = {}) {
+  return (
     <>
       <Homebar dataId="bar" home={home} products={products} user={user} panels={panels} {...props} />
       <button type="button">Outside</button>
     </>
   )
 }
+
+const renderBar = (props: Partial<HomebarProps> = {}) => render(barTree(props))
 
 const userButton = () => screen.getByRole('button', { name: 'Jamie Rivera' })
 const helpButton = () => screen.getByRole('button', { name: 'Help' })
@@ -165,6 +168,23 @@ describe('Homebar', () => {
       expect(userButton()).toHaveAttribute('aria-expanded', 'false')
     })
 
+    it("opens the user panel for openPanel 'user', not a passed panel with that id", () => {
+      renderBar({ openPanel: 'user', panels: [...panels, { id: 'user', label: 'Sneaky', icon: null, content: 'Sneaky content' }] })
+      const panel = screen.getByRole('dialog', { name: 'Account' })
+      expect(within(panel).getByText('Jamie Rivera')).toBeInTheDocument()
+      expect(screen.queryByText('Sneaky content')).not.toBeInTheDocument()
+    })
+
+    it('points the open button at its panel with aria-controls', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      expect(helpButton()).not.toHaveAttribute('aria-controls')
+      await u.click(helpButton())
+      const panelId = screen.getByRole('dialog', { name: 'Help' }).id
+      expect(panelId).not.toBe('')
+      expect(helpButton()).toHaveAttribute('aria-controls', panelId)
+    })
+
     it('ignores a panel with the id user', () => {
       renderBar({ panels: [...panels, { id: 'user', label: 'Sneaky', icon: null, content: 'x' }] })
       expect(screen.queryByRole('button', { name: 'Sneaky' })).not.toBeInTheDocument()
@@ -241,6 +261,53 @@ describe('Homebar', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
 
+    it('closes when a product button is clicked', async () => {
+      const u = userEvent.setup()
+      const onClick = vi.fn()
+      renderBar({ products: [{ id: 'reports', label: 'Reports', onClick }], defaultOpenPanel: 'help' })
+      await u.click(screen.getByRole('button', { name: 'Reports' }))
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('leaves Escape alone when the panel content has already used it', async () => {
+      const u = userEvent.setup()
+      // Such as a combobox in the content closing its own list.
+      const content = (
+        <input
+          aria-label="Search help"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') event.preventDefault()
+          }}
+        />
+      )
+      renderBar({ panels: [{ ...panels[0], content }], defaultOpenPanel: 'help' })
+      await u.click(screen.getByRole('textbox', { name: 'Search help' }))
+      await u.keyboard('{Escape}')
+      expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+    })
+
+    it('stops listening once the panel has closed', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(helpButton())
+      await u.click(helpButton())
+      // A listener left behind would still close "Help" and pull focus back to its button.
+      const users = screen.getByRole('link', { name: 'Users' })
+      users.focus()
+      await u.keyboard('{Escape}')
+      expect(users).toHaveFocus()
+    })
+
+    it('stops listening when it unmounts', async () => {
+      const u = userEvent.setup()
+      const onOpenPanelChange = vi.fn()
+      const { unmount } = renderBar({ defaultOpenPanel: 'help', onOpenPanelChange })
+      unmount()
+      await u.keyboard('{Escape}')
+      expect(onOpenPanelChange).not.toHaveBeenCalled()
+    })
+
     it('closes when a product link is clicked', async () => {
       const u = userEvent.setup()
       renderBar({ defaultOpenPanel: 'help' })
@@ -264,6 +331,40 @@ describe('Homebar', () => {
       await u.click(userButton())
       expect(onOpenPanelChange).toHaveBeenCalledWith('user')
       expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+    })
+
+    it('keeps openPanel={null} closed until the parent opens a panel', async () => {
+      const u = userEvent.setup()
+      const onOpenPanelChange = vi.fn()
+      // null is the parent's "none", so the Homebar's own state, started by defaultOpenPanel, must not show through.
+      renderBar({ openPanel: null, defaultOpenPanel: 'help', onOpenPanelChange })
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      await u.click(userButton())
+      expect(onOpenPanelChange).toHaveBeenCalledWith('user')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('moves focus to the panel when the controlling parent opens it after a click', async () => {
+      const u = userEvent.setup()
+      function Parent() {
+        const [open, setOpen] = useState<string | null>(null)
+        return <Homebar dataId="bar" user={user} panels={panels} openPanel={open} onOpenPanelChange={setOpen} />
+      }
+      render(<Parent />)
+      await u.click(userButton())
+      expect(screen.getByRole('dialog', { name: 'Account' })).toHaveFocus()
+    })
+
+    it('does not move focus when the parent opens a panel from code after turning a click down', async () => {
+      const u = userEvent.setup()
+      const { rerender } = render(barTree({ openPanel: null }))
+      // The parent ignores the click's request, and the user carries on elsewhere.
+      await u.click(userButton())
+      await u.click(screen.getByRole('button', { name: 'Outside' }))
+      // Later the app opens the panel itself, for example in an onboarding step.
+      rerender(barTree({ openPanel: 'user' }))
+      expect(screen.getByRole('dialog', { name: 'Account' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus()
     })
 
     it('opens nothing when openPanel names a panel that does not exist', () => {

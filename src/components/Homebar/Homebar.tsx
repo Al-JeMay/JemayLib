@@ -130,6 +130,21 @@ export function Homebar({
     focusRequestRef.current = null
   }, [openId])
 
+  // A click's request lasts only until the user's next press or key. A parent that turned the click down and opens
+  // the panel later from code, say in an onboarding step, then does not pull focus from wherever the user has gone.
+  // Capture runs before React's own handlers, so the press or key that makes a new request does not clear it.
+  useEffect(() => {
+    const forgetFocusRequest = () => {
+      focusRequestRef.current = null
+    }
+    document.addEventListener('pointerdown', forgetFocusRequest, true)
+    document.addEventListener('keydown', forgetFocusRequest, true)
+    return () => {
+      document.removeEventListener('pointerdown', forgetFocusRequest, true)
+      document.removeEventListener('keydown', forgetFocusRequest, true)
+    }
+  }, [])
+
   // The last press React saw inside the Homebar. React events follow portals, so this includes a press on something
   // the panel content draws elsewhere on the page, such as a select's list, which the DOM would call outside.
   const insidePressRef = useRef<Event | null>(null)
