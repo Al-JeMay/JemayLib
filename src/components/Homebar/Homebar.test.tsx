@@ -1,0 +1,232 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { Homebar } from './Homebar'
+import type { HomebarPanel, HomebarProduct, HomebarProps } from './Homebar.types'
+
+// Links use hash hrefs, because jsdom cannot follow a real navigation.
+const home = { label: 'Home', href: '#home', icon: <svg aria-hidden="true" /> }
+const products: HomebarProduct[] = [
+  { id: 'risk', label: 'Risk', href: '#risk', current: true, icon: <svg aria-hidden="true" /> },
+  { id: 'users', label: 'Users', href: '#users', icon: <svg aria-hidden="true" /> },
+]
+const user = { name: 'Alreds Futerkister', detail: 'Last login 31 Dec 2026' }
+const panels: HomebarPanel[] = [{ id: 'help', label: 'Help', icon: <svg aria-hidden="true" />, content: <p>Help text</p> }]
+
+function renderBar(props: Partial<HomebarProps> = {}) {
+  return render(
+    <>
+      <Homebar dataId="bar" home={home} products={products} user={user} panels={panels} {...props} />
+      <button type="button">Outside</button>
+    </>
+  )
+}
+
+const userButton = () => screen.getByRole('button', { name: 'Alreds Futerkister' })
+const helpButton = () => screen.getByRole('button', { name: 'Help' })
+
+describe('Homebar', () => {
+  it('renders dataId as the data-id attribute', () => {
+    renderBar()
+    expect(screen.getByRole('navigation', { name: 'Products' }).closest('[data-id="bar"]')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('data-id', 'bar-home')
+    expect(screen.getByRole('link', { name: 'Risk' })).toHaveAttribute('data-id', 'bar-product-risk')
+    expect(userButton()).toHaveAttribute('data-id', 'bar-button-user')
+    expect(helpButton()).toHaveAttribute('data-id', 'bar-button-help')
+  })
+
+  it('keeps the consumer className and other props on the root', () => {
+    renderBar({ className: 'my-bar', id: 'main-bar' })
+    const root = screen.getByRole('navigation', { name: 'Products' }).closest('[data-id="bar"]')
+    expect(root).toHaveClass('my-bar')
+    expect(root).toHaveAttribute('id', 'main-bar')
+  })
+
+  describe('home and products', () => {
+    it('lists the home link and the products in a Products navigation', () => {
+      renderBar()
+      const nav = screen.getByRole('navigation', { name: 'Products' })
+      expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#home')
+      expect(within(nav).getByRole('link', { name: 'Risk' })).toHaveAttribute('href', '#risk')
+      expect(within(nav).getByRole('link', { name: 'Users' })).toHaveAttribute('title', 'Users')
+    })
+
+    it('marks the current product as the current page', () => {
+      renderBar()
+      expect(screen.getByRole('link', { name: 'Risk' })).toHaveAttribute('aria-current', 'page')
+      expect(screen.getByRole('link', { name: 'Users' })).not.toHaveAttribute('aria-current')
+    })
+
+    it('makes a product with onClick and no href a button', async () => {
+      const user = userEvent.setup()
+      const onClick = vi.fn()
+      renderBar({ products: [{ id: 'reports', label: 'Reports', onClick }] })
+      await user.click(screen.getByRole('button', { name: 'Reports' }))
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows a product with neither href nor onClick without making it clickable', () => {
+      renderBar({ products: [{ id: 'soon', label: 'Coming soon' }] })
+      expect(screen.queryByRole('link', { name: 'Coming soon' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Coming soon' })).not.toBeInTheDocument()
+      expect(screen.getByText('Coming soon')).toBeInTheDocument()
+    })
+
+    it("shows the label's first letter for a product without an icon", () => {
+      renderBar({ products: [{ id: 'users', label: 'Users', href: '#users' }] })
+      expect(within(screen.getByRole('link', { name: 'Users' })).getByText('U')).toBeInTheDocument()
+    })
+
+    it('renders the links with renderLink', () => {
+      renderBar({
+        renderLink: ({ href, children, ...props }) => (
+          <a {...props} href={`/app${href}`} data-router="true">
+            {children}
+          </a>
+        ),
+      })
+      expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('data-router', 'true')
+      expect(screen.getByRole('link', { name: 'Risk' })).toHaveAttribute('href', '/app#risk')
+      expect(screen.getByRole('link', { name: 'Risk' })).toHaveAttribute('data-id', 'bar-product-risk')
+    })
+  })
+
+  describe('user panel', () => {
+    it("shows the user's initials on a closed avatar button", () => {
+      renderBar()
+      expect(within(userButton()).getByText('AF')).toBeInTheDocument()
+      expect(userButton()).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('opens the user panel with the name and detail, and moves focus to it', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(userButton())
+      const panel = screen.getByRole('dialog', { name: 'Account' })
+      expect(panel).toHaveAttribute('data-id', 'bar-panel-user')
+      expect(within(panel).getByText('Alreds Futerkister')).toBeInTheDocument()
+      expect(within(panel).getByText('Last login 31 Dec 2026')).toBeInTheDocument()
+      expect(panel).toHaveFocus()
+      expect(userButton()).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    it('closes the panel when its button is clicked again', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(userButton())
+      await u.click(userButton())
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(userButton()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('calls onLogout from the Log out button', async () => {
+      const u = userEvent.setup()
+      const onLogout = vi.fn()
+      renderBar({ onLogout, defaultOpenPanel: 'user' })
+      await u.click(screen.getByRole('button', { name: 'Log out' }))
+      expect(onLogout).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('button', { name: 'Log out' })).toHaveAttribute('data-id', 'bar-logout')
+    })
+
+    it('has no Log out button without onLogout', () => {
+      renderBar({ defaultOpenPanel: 'user' })
+      expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    })
+
+    it('shows the photo, and the initials once the photo fails to load', () => {
+      const { container } = renderBar({ user: { ...user, avatarUrl: 'https://example.test/me.png' } })
+      const photo = container.querySelector('img')
+      expect(photo).toHaveAttribute('src', 'https://example.test/me.png')
+      expect(photo).toHaveAttribute('alt', '')
+      fireEvent.error(photo as HTMLImageElement)
+      expect(container.querySelector('img')).toBeNull()
+      expect(within(userButton()).getByText('AF')).toBeInTheDocument()
+    })
+  })
+
+  describe('extra panels', () => {
+    it('opens a panel with its content and closes the user panel', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(userButton())
+      await u.click(helpButton())
+      const panel = screen.getByRole('dialog', { name: 'Help' })
+      expect(panel).toHaveAttribute('data-id', 'bar-panel-help')
+      expect(within(panel).getByText('Help text')).toBeInTheDocument()
+      expect(screen.getAllByRole('dialog')).toHaveLength(1)
+      expect(userButton()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('ignores a panel with the id user', () => {
+      renderBar({ panels: [...panels, { id: 'user', label: 'Sneaky', icon: null, content: 'x' }] })
+      expect(screen.queryByRole('button', { name: 'Sneaky' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('closing', () => {
+    it('closes on Escape and moves focus back to the button that opened it', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(helpButton())
+      await u.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(helpButton()).toHaveFocus()
+    })
+
+    it('closes on Escape without moving focus when focus is elsewhere on the page', async () => {
+      const u = userEvent.setup()
+      renderBar({ defaultOpenPanel: 'help' })
+      await u.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(helpButton()).not.toHaveFocus()
+    })
+
+    it('closes on a click outside but not on a click inside the panel', async () => {
+      const u = userEvent.setup()
+      renderBar()
+      await u.click(helpButton())
+      await u.click(screen.getByText('Help text'))
+      expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+      await u.click(screen.getByRole('button', { name: 'Outside' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('closes when a product link is clicked', async () => {
+      const u = userEvent.setup()
+      renderBar({ defaultOpenPanel: 'help' })
+      await u.click(screen.getByRole('link', { name: 'Users' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('open panel state', () => {
+    it('starts with defaultOpenPanel open, without moving focus', () => {
+      renderBar({ defaultOpenPanel: 'user' })
+      expect(screen.getByRole('dialog', { name: 'Account' })).toBeInTheDocument()
+      expect(document.body).toHaveFocus()
+    })
+
+    it('reports the change and waits for the parent when openPanel is controlled', async () => {
+      const u = userEvent.setup()
+      const onOpenPanelChange = vi.fn()
+      renderBar({ openPanel: 'help', onOpenPanelChange })
+      expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+      await u.click(userButton())
+      expect(onOpenPanelChange).toHaveBeenCalledWith('user')
+      expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+    })
+
+    it('opens nothing when openPanel names a panel that does not exist', () => {
+      renderBar({ openPanel: 'missing' })
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('uses translated labels', () => {
+    renderBar({ onLogout: () => {}, defaultOpenPanel: 'user', labels: { products: 'Produk', account: 'Akaun', logOut: 'Log keluar' } })
+    expect(screen.getByRole('navigation', { name: 'Produk' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Akaun' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log keluar' })).toBeInTheDocument()
+  })
+})
