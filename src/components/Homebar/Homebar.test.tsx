@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createPortal } from 'react-dom'
 import { Homebar } from './Homebar'
 import type { HomebarPanel, HomebarProduct, HomebarProps } from './Homebar.types'
 
@@ -170,6 +171,36 @@ describe('Homebar', () => {
     })
   })
 
+  // On a server-rendered page the photo can fail before React listens for its error event. The test makes every
+  // image look already finished and broken, the state the browser leaves it in.
+  describe('a photo that finished loading before the Homebar could listen', () => {
+    const decode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'decode')
+    const fakeFinishedImage = (decodeResult: () => Promise<void>) => {
+      vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+      vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0)
+      Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: decodeResult })
+    }
+    afterEach(() => {
+      vi.restoreAllMocks()
+      if (decode) Object.defineProperty(HTMLImageElement.prototype, 'decode', decode)
+      else delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode
+    })
+
+    it('shows the initials when the photo is broken', async () => {
+      fakeFinishedImage(() => Promise.reject(new Error('broken')))
+      const { container } = renderBar({ user: { ...user, avatarUrl: 'https://example.test/missing.png' } })
+      await waitFor(() => expect(container.querySelector('img')).toBeNull())
+      expect(within(userButton()).getByText('JR')).toBeInTheDocument()
+    })
+
+    it('keeps a photo that has no natural size but is not broken, such as some SVGs', async () => {
+      fakeFinishedImage(() => Promise.resolve())
+      const { container } = renderBar({ user: { ...user, avatarUrl: 'https://example.test/me.svg' } })
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.test/me.svg')
+    })
+  })
+
   describe('closing', () => {
     it('closes on Escape and moves focus back to the button that opened it', async () => {
       const u = userEvent.setup()
@@ -194,6 +225,18 @@ describe('Homebar', () => {
       await u.click(helpButton())
       await u.click(screen.getByText('Help text'))
       expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+      await u.click(screen.getByRole('button', { name: 'Outside' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('stays open when the user presses something the panel content shows in a portal', async () => {
+      const u = userEvent.setup()
+      // Such as the list of a select or a date picker's calendar, which libraries draw at the end of the page.
+      const PortalContent = () => createPortal(<button type="button">Portal option</button>, document.body)
+      renderBar({ panels: [{ ...panels[0], content: <PortalContent /> }], defaultOpenPanel: 'help' })
+      await u.click(screen.getByRole('button', { name: 'Portal option' }))
+      expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+      // A press that really is outside still closes it.
       await u.click(screen.getByRole('button', { name: 'Outside' }))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

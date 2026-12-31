@@ -107,6 +107,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 Draw icons with `currentColor`, so they follow the Homebar's colours. Re-theme it with `--jm-color-rail`,
 `--jm-color-rail-panel` and `--jm-color-on-rail`.
 
+While a panel is open the Homebar sits at `z-index: 50`, so a later page element with a higher `z-index` covers it.
+The panel is a non-modal `<dialog open>`: close it through `openPanel`, not with `dialog.close()` or a
+`<form method="dialog">` in the content, or the Homebar will still think it is open.
+
 `DateRangePicker` comes from its own entry point, built on MUI's free date pickers. npm installs MUI for you, and
 apps that don't import the picker never load it:
 

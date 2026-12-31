@@ -44,9 +44,30 @@ function ItemIcon({ label, icon }: { label: string; icon?: ReactNode }) {
   )
 }
 
+/**
+ * On a server-rendered page the photo can fail before React listens for its error event, so look at it once it is
+ * attached. A finished image with no natural size is broken, or a working SVG that has none; `decode()` tells them
+ * apart.
+ */
+function checkFinishedPhoto(img: HTMLImageElement | null, onPhotoError: () => void) {
+  if (!img?.complete || img.naturalWidth !== 0) return
+  if (typeof img.decode === 'function') img.decode().catch(onPhotoError)
+  else onPhotoError()
+}
+
 /** The user's photo, or their initials when there is no photo or it failed to load. Screen readers skip it. */
 function Avatar({ user, photo, onPhotoError }: { user: HomebarUser; photo: boolean; onPhotoError: () => void }) {
-  if (photo) return <img src={user.avatarUrl} alt="" className={homebarPhotoVariants()} onError={onPhotoError} />
+  if (photo) {
+    return (
+      <img
+        ref={(img) => checkFinishedPhoto(img, onPhotoError)}
+        src={user.avatarUrl}
+        alt=""
+        className={homebarPhotoVariants()}
+        onError={onPhotoError}
+      />
+    )
+  }
   return <span aria-hidden="true">{getInitials(user.name)}</span>
 }
 
@@ -77,6 +98,7 @@ export function Homebar({
   renderLink = defaultRenderLink,
   labels: labelsProp,
   className,
+  onPointerDownCapture,
   ...rest
 }: HomebarProps) {
   const labels = { ...DEFAULT_HOMEBAR_LABELS, ...labelsProp }
@@ -108,11 +130,16 @@ export function Homebar({
     focusRequestRef.current = null
   }, [openId])
 
+  // The last press React saw inside the Homebar. React events follow portals, so this includes a press on something
+  // the panel content draws elsewhere on the page, such as a select's list, which the DOM would call outside.
+  const insidePressRef = useRef<Event | null>(null)
+
   // While a panel is open, a press outside the Homebar or the Escape key closes it. Escape also moves focus from
   // inside the Homebar back to the panel's button, so keyboard users are not left on something that has gone.
   useEffect(() => {
     if (openId === null) return
     const handlePointerDown = (event: PointerEvent) => {
+      if (event === insidePressRef.current) return
       if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpenRef.current(null)
     }
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -229,7 +256,16 @@ export function Homebar({
   const openExtraPanel: HomebarPanel | undefined = extraPanels.find((panel) => panel.id === openId)
 
   return (
-    <div {...rest} ref={rootRef} data-id={dataId} className={cx(homebarVariants({ open: openId !== null }), className)}>
+    <div
+      {...rest}
+      ref={rootRef}
+      data-id={dataId}
+      className={cx(homebarVariants({ open: openId !== null }), className)}
+      onPointerDownCapture={(event) => {
+        insidePressRef.current = event.nativeEvent
+        onPointerDownCapture?.(event)
+      }}
+    >
       <div className={homebarRailVariants()}>
         <nav aria-label={labels.products} className={homebarNavVariants()}>
           {home && (

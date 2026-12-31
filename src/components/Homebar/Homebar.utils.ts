@@ -7,11 +7,18 @@ export const DEFAULT_HOMEBAR_LABELS: HomebarLabels = {
   logOut: 'Log out',
 }
 
-/** The first letters of the first and last words of `name`, upper-cased, or `'?'` when it has no words. */
+/**
+ * The first letters of the first and last words of `name`, upper-cased, or `'?'` when no word starts with a letter.
+ * Words that start with anything else, such as a role in brackets, are skipped. Letters are taken whole, so one
+ * outside the basic plane is not cut in half.
+ */
 export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return '?'
-  const first = words[0].charAt(0)
-  const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
-  return (first + last).toUpperCase()
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .map((word) => Array.from(word)[0] ?? '')
+    .filter((first) => /\p{L}/u.test(first))
+  if (letters.length === 0) return '?'
+  const last = letters.length > 1 ? letters[letters.length - 1] : ''
+  return (letters[0] + last).toUpperCase()
 }

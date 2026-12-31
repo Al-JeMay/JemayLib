@@ -4,10 +4,10 @@ Date: 2026-12-31. Status: approved in conversation.
 
 ## Why
 
-jemaylib has a Navbar for the pages of one app. The author's work library (helix-plus-ui-lib) pairs its Navbar with a
-Homebar: a narrow bar on the far left that switches between products and holds the user's account and help. jemaylib
-gets the same pair, as a reference for future projects. The helix-plus Homebar is a behaviour reference only: no code,
-Ideagen wording ("Ideagen Home"), Ideagen icons or Helix colours are copied.
+jemaylib has a Navbar for the pages of one app. Suites of related products often pair it with a Homebar: a narrow
+bar on the far left that switches between products and holds the user's account and help. jemaylib gets the same
+pair, as a reference for future projects. It is written from scratch: no code, wording, icons or colours are taken
+from any other library.
 
 ## Goals
 
@@ -26,11 +26,11 @@ Ideagen wording ("Ideagen Home"), Ideagen icons or Helix colours are copied.
 
 ## Approaches considered
 
-| Approach                                     | Trade-off                                                     | Decision   |
-| -------------------------------------------- | ------------------------------------------------------------- | ---------- |
-| Port the helix-plus component onto MUI       | Ideagen code in a public MIT package; pulls MUI into the core | Rejected   |
-| Tailwind-only component written from scratch | We write the panel and tab shape ourselves                    | **Chosen** |
-| Bar fixed to the screen (as helix-plus does) | Fits one page layout; fights any other                        | Rejected   |
+| Approach                                     | Trade-off                                  | Decision   |
+| -------------------------------------------- | ------------------------------------------ | ---------- |
+| Build it on MUI components                   | Pulls MUI into the core entry point        | Rejected   |
+| Tailwind-only component written from scratch | We write the panel and tab shape ourselves | **Chosen** |
+| Bar fixed to the screen                      | Fits one page layout; fights any other     | Rejected   |
 
 ## API
 

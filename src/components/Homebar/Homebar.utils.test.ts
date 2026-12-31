@@ -18,4 +18,18 @@ describe('getInitials', () => {
     expect(getInitials('')).toBe('?')
     expect(getInitials('  ')).toBe('?')
   })
+
+  it('skips words that do not start with a letter, such as a role in brackets', () => {
+    expect(getInitials('Jamie Rivera (Contractor)')).toBe('JR')
+    expect(getInitials('(Admin) Jamie Rivera')).toBe('JR')
+  })
+
+  it('falls back to a question mark when the name has no letters', () => {
+    expect(getInitials('—')).toBe('?')
+    expect(getInitials('123 456')).toBe('?')
+  })
+
+  it('keeps a letter outside the basic plane whole', () => {
+    expect(getInitials('𝒜da Lovelace')).toBe('𝒜L')
+  })
 })
