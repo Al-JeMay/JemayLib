@@ -44,7 +44,7 @@ function ItemIcon({ label, icon }: { label: string; icon?: ReactNode }) {
   )
 }
 
-/** The user's photo, or their initials when there is no photo or it failed to load. */
+/** The user's photo, or their initials when there is no photo or it failed to load. Screen readers skip it. */
 function Avatar({ user, photo, onPhotoError }: { user: HomebarUser; photo: boolean; onPhotoError: () => void }) {
   if (photo) return <img src={user.avatarUrl} alt="" className={homebarPhotoVariants()} onError={onPhotoError} />
   return <span aria-hidden="true">{getInitials(user.name)}</span>
@@ -199,7 +199,9 @@ export function Homebar({
     setOpen(next)
   }
 
-  const bottomButton = (id: string, label: string, content: ReactNode) => {
+  // `named`: the button is named by `label` through aria-label. The avatar button is named by hidden text instead, so
+  // the initials on it read as a picture of the user, not as a visible label that differs from its name.
+  const bottomButton = (id: string, label: string, content: ReactNode, named = true) => {
     const open = openId === id
     return (
       <div key={id} className={homebarSlotVariants()}>
@@ -211,7 +213,7 @@ export function Homebar({
           }}
           type="button"
           data-id={`${dataId}-button-${id}`}
-          aria-label={label}
+          aria-label={named ? label : undefined}
           title={label}
           aria-expanded={open}
           aria-controls={open ? panelDomId : undefined}
@@ -247,7 +249,15 @@ export function Homebar({
 
         <div className={homebarBottomVariants()}>
           {extraPanels.map((panel) => bottomButton(panel.id, panel.label, <ItemIcon label={panel.label} icon={panel.icon} />))}
-          {bottomButton(USER_PANEL, user.name, <Avatar user={user} photo={photo} onPhotoError={handlePhotoError} />)}
+          {bottomButton(
+            USER_PANEL,
+            user.name,
+            <>
+              <Avatar user={user} photo={photo} onPhotoError={handlePhotoError} />
+              <span className={homebarHiddenLabelVariants()}>{user.name}</span>
+            </>,
+            false
+          )}
         </div>
       </div>
 

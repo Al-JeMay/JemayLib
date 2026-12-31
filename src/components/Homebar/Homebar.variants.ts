@@ -19,9 +19,12 @@ export const homebarVariants = /* @__PURE__ */ cva('jm:relative jm:isolate jm:h-
   },
 })
 
-/** The bar: products at the top, the panel buttons and the avatar at the bottom. */
+/**
+ * The bar: products at the top, the panel buttons and the avatar at the bottom. The bottom padding fits the tab under
+ * the avatar: 8 px of pill and a 24 px corner.
+ */
 export const homebarRailVariants = /* @__PURE__ */ cva([
-  'jm:relative jm:z-10 jm:box-border jm:flex jm:h-full jm:w-full jm:flex-col jm:items-center jm:justify-between jm:gap-6 jm:py-6',
+  'jm:relative jm:z-10 jm:box-border jm:flex jm:h-full jm:w-full jm:flex-col jm:items-center jm:justify-between jm:gap-6 jm:pt-6 jm:pb-8',
   'jm:rounded-tr-[2.5rem] jm:bg-rail jm:text-on-rail',
 ])
 
@@ -138,5 +141,5 @@ export const homebarLogoutVariants = /* @__PURE__ */ cva([
 /** The icons jemaylib draws itself. */
 export const homebarSvgVariants = /* @__PURE__ */ cva('jm:size-5 jm:shrink-0')
 
-/** A label only screen readers hear: the name of a product that is neither a link nor a button. */
+/** A label only screen readers hear: the avatar button's name, and the name of a product that is neither a link nor a button. */
 export const homebarHiddenLabelVariants = /* @__PURE__ */ cva('jm:sr-only')

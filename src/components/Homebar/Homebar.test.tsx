@@ -10,7 +10,7 @@ const products: HomebarProduct[] = [
   { id: 'risk', label: 'Risk', href: '#risk', current: true, icon: <svg aria-hidden="true" /> },
   { id: 'users', label: 'Users', href: '#users', icon: <svg aria-hidden="true" /> },
 ]
-const user = { name: 'Alreds Futerkister', detail: 'Last login 31 Dec 2026' }
+const user = { name: 'Jamie Rivera', detail: 'Last login 31 Dec 2026' }
 const panels: HomebarPanel[] = [{ id: 'help', label: 'Help', icon: <svg aria-hidden="true" />, content: <p>Help text</p> }]
 
 function renderBar(props: Partial<HomebarProps> = {}) {
@@ -22,7 +22,7 @@ function renderBar(props: Partial<HomebarProps> = {}) {
   )
 }
 
-const userButton = () => screen.getByRole('button', { name: 'Alreds Futerkister' })
+const userButton = () => screen.getByRole('button', { name: 'Jamie Rivera' })
 const helpButton = () => screen.getByRole('button', { name: 'Help' })
 
 describe('Homebar', () => {
@@ -94,7 +94,10 @@ describe('Homebar', () => {
   describe('user panel', () => {
     it("shows the user's initials on a closed avatar button", () => {
       renderBar()
-      expect(within(userButton()).getByText('AF')).toBeInTheDocument()
+      expect(within(userButton()).getByText('JR')).toBeInTheDocument()
+      // Named by hidden text rather than aria-label, so the initials read as a picture of the user, not as a
+      // visible label that differs from the name (WCAG 2.5.3, axe's label-content-name-mismatch).
+      expect(userButton()).not.toHaveAttribute('aria-label')
       expect(userButton()).toHaveAttribute('aria-expanded', 'false')
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
@@ -105,8 +108,10 @@ describe('Homebar', () => {
       await u.click(userButton())
       const panel = screen.getByRole('dialog', { name: 'Account' })
       expect(panel).toHaveAttribute('data-id', 'bar-panel-user')
-      expect(within(panel).getByText('Alreds Futerkister')).toBeInTheDocument()
+      expect(within(panel).getByText('Jamie Rivera')).toBeInTheDocument()
       expect(within(panel).getByText('Last login 31 Dec 2026')).toBeInTheDocument()
+      // The large avatar sits beside the name, so screen readers skip it.
+      expect(within(panel).queryByRole('img')).not.toBeInTheDocument()
       expect(panel).toHaveFocus()
       expect(userButton()).toHaveAttribute('aria-expanded', 'true')
     })
@@ -139,9 +144,10 @@ describe('Homebar', () => {
       const photo = container.querySelector('img')
       expect(photo).toHaveAttribute('src', 'https://example.test/me.png')
       expect(photo).toHaveAttribute('alt', '')
+      expect(userButton()).toContainElement(photo)
       fireEvent.error(photo as HTMLImageElement)
       expect(container.querySelector('img')).toBeNull()
-      expect(within(userButton()).getByText('AF')).toBeInTheDocument()
+      expect(within(userButton()).getByText('JR')).toBeInTheDocument()
     })
   })
 

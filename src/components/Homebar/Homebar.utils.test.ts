@@ -3,7 +3,7 @@ import { getInitials } from './Homebar.utils'
 
 describe('getInitials', () => {
   it('takes the first letters of the first and last names', () => {
-    expect(getInitials('Alreds Futerkister')).toBe('AF')
+    expect(getInitials('Jamie Rivera')).toBe('JR')
   })
 
   it('skips middle names and extra spaces, and upper-cases the letters', () => {
